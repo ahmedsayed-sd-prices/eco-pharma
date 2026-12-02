@@ -4,92 +4,225 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b6b57">
-<title>إيكو لتوزيع الأدوية</title>
+<title>إيكو لتوزيع الأدوية - نظام الإدارة</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
 <style>
-:root{--g:#0b6b57;--g2:#0e8a6f;--bg:#f3f8f6;--ink:#10231e;--mut:#5b716a;--card:#fff;--line:#dbe8e3}
+:root{--g:#0b6b57;--g2:#0e8a6f;--bg:#f3f8f6;--ink:#10231e;--mut:#5b716a;--card:#fff;--line:#dbe8e3;--red:#c0392b;--amb:#b7791f}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic","Noto Sans Arabic",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7}
-header{background:linear-gradient(160deg,var(--g),var(--g2));color:#fff;padding:28px 20px 56px;text-align:center}
-.logo{width:76px;height:76px;margin:0 auto 10px;display:block}
-h1{margin:0;font-size:28px;letter-spacing:.5px}
-header p{margin:4px 0 0;opacity:.92;font-size:15px}
-main{max-width:640px;margin:-34px auto 0;padding:0 16px 90px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 2px 10px rgba(11,107,87,.07)}
-h2{margin:0 0 10px;font-size:19px;color:var(--g)}
-ul{margin:0;padding:0 18px 0 0}
-li{margin:4px 0}
-.contact-name{font-size:18px;font-weight:700}
-.contact-role{color:var(--mut);font-size:14px}
-.num{direction:ltr;unicode-bidi:embed;display:inline-block;font-size:22px;font-weight:700;letter-spacing:1px;margin:6px 0}
-.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
-.btn{flex:1;min-width:130px;text-align:center;text-decoration:none;border:0;border-radius:12px;padding:13px 12px;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer;color:#fff;background:var(--g)}
-.btn.wa{background:#1f9d55}
-.btn.alt{background:#fff;color:var(--g);border:2px solid var(--g)}
-label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
-input,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px;font-size:16px;font-family:inherit;background:#fbfdfc;color:var(--ink)}
-textarea{min-height:100px;resize:vertical}
-.note{font-size:13px;color:var(--mut);margin-top:10px}
-footer{text-align:center;color:var(--mut);font-size:13px;padding:6px 16px 30px}
-.bar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;max-width:none}
-.bar .btn{padding:12px}
+body{margin:0;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic","Noto Sans Arabic",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;font-size:15px}
+header{position:sticky;top:0;z-index:20;background:linear-gradient(160deg,var(--g),var(--g2));color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+header svg{width:42px;height:42px;flex:none}
+.hn{flex:1;min-width:0}
+.hn b{display:block;font-size:17px;line-height:1.2}
+.hn span{font-size:12.5px;opacity:.95;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hn .ph{direction:ltr;unicode-bidi:embed;display:inline}
+.hb{display:flex;gap:6px;flex:none}
+.hb a{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.45);color:#fff;text-decoration:none;font-size:13px;font-weight:700;padding:6px 10px;border-radius:9px}
+.hb a.w{background:#1f9d55;border-color:#1f9d55}
+main{max-width:760px;margin:0 auto;padding:12px 12px 90px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;padding:9px 2px;font-family:inherit;font-size:12.5px;color:var(--mut);cursor:pointer}
+nav button.on{color:var(--g);font-weight:700;border-top:3px solid var(--g);padding-top:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+h2{margin:0 0 10px;font-size:18px;color:var(--g)}
+h3{margin:0 0 6px;font-size:15px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat small{color:var(--mut);display:block}
+.stat b{font-size:20px}
+.red{color:var(--red)}.amb{color:var(--amb)}.grn{color:var(--g)}
+.btn{border:0;border-radius:10px;padding:10px 14px;font-family:inherit;font-size:15px;font-weight:700;background:var(--g);color:#fff;cursor:pointer}
+.btn.s{padding:6px 10px;font-size:13px}.btn.o{background:#fff;color:var(--g);border:1.5px solid var(--g)}.btn.d{background:var(--red)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.item{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
+.item:last-child{border:0}.item .l{min-width:0}.item small{color:var(--mut);display:block}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px;font-family:inherit;background:#fbfdfc;color:var(--ink)}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:20px;background:#e8f3ef;color:var(--g)}
+.tag.r{background:#fbe9e7;color:var(--red)}.tag.a{background:#fdf3dc;color:var(--amb)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.mb{background:#fff;width:100%;max-width:760px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right}
+.num{direction:ltr;unicode-bidi:embed}
+.empty{text-align:center;color:var(--mut);padding:18px}
+.search{margin-bottom:10px}
+.tot{font-size:17px;font-weight:700}
+@media print{body *{visibility:hidden}.mb,.mb *{visibility:visible}.mb{position:absolute;inset:0;max-height:none;overflow:visible}.noprint{display:none!important}}
 </style>
 </head>
 <body>
 <header>
-<svg class="logo" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="28" fill="#fff"/><path d="M52 24h16v28h28v16H68v28H52V68H24V52h28z" fill="#0b6b57"/><circle cx="60" cy="60" r="9" fill="#fff"/></svg>
-<h1>إيكو</h1>
-<p>لتوزيع الأدوية</p>
+<svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="28" fill="#fff"/><path d="M52 24h16v28h28v16H68v28H52V68H24V52h28z" fill="#0b6b57"/><circle cx="60" cy="60" r="9" fill="#fff"/></svg>
+<div class="hn"><b id="hco">إيكو لتوزيع الأدوية</b><span>ياسر مبروك شكاك · <span class="ph">0124004029</span></span></div>
+<div class="hb"><a href="tel:0124004029">اتصال</a><a class="w" href="https://wa.me/249124004029" target="_blank" rel="noopener">واتساب</a></div>
 </header>
-<main>
-<section class="card">
-<h2>عن الشركة</h2>
-<p style="margin:0">إيكو شركة لتوزيع الأدوية، بتخدم الصيدليات والمخازن والمراكز الصحية. للاستفسار أو طلب الأصناف تواصل معنا مباشرة.</p>
-</section>
-
-<section class="card">
-<h2>خدماتنا</h2>
-<ul>
-<li>توزيع الأدوية للصيدليات والمخازن</li>
-<li>الرد على استفسارات الأصناف والتوفر</li>
-<li>استقبال طلبات التوريد</li>
-</ul>
-</section>
-
-<section class="card" id="contact">
-<h2>للتواصل</h2>
-<div class="contact-name">ياسر مبروك شكاك</div>
-<div class="contact-role">التواصل والطلبات</div>
-<a class="num" href="tel:0124004029">0124004029</a>
-<div class="btns">
-<a class="btn" href="tel:0124004029">اتصال</a>
-<a class="btn wa" id="wa1" href="https://wa.me/249124004029" target="_blank" rel="noopener">واتساب</a>
-</div>
-</section>
-
-<section class="card">
-<h2>أرسل طلب أو استفسار</h2>
-<form id="f">
-<label for="n">الاسم / اسم الصيدلية</label>
-<input id="n" autocomplete="name" required>
-<label for="m">الطلب أو الاستفسار</label>
-<textarea id="m" placeholder="اكتب الأصناف والكميات المطلوبة" required></textarea>
-<div class="btns"><button class="btn wa" type="submit">إرسال عبر واتساب</button></div>
-<div class="note">الرسالة بتفتح في واتساب جاهزة للإرسال لياسر مبروك شكاك.</div>
-</form>
-</section>
-</main>
-<footer>© إيكو لتوزيع الأدوية</footer>
-<div class="bar"><a class="btn" href="tel:0124004029">اتصال</a><a class="btn wa" href="https://wa.me/249124004029" target="_blank" rel="noopener">واتساب</a></div>
+<main id="app"></main>
+<nav id="nav"></nav>
 <script>
-document.getElementById('f').addEventListener('submit',function(e){
- e.preventDefault();
- var t='السلام عليكم، أنا '+document.getElementById('n').value.trim()+'\n'+document.getElementById('m').value.trim();
- window.open('https://wa.me/249124004029?text='+encodeURIComponent(t),'_blank');
-});
+'use strict';
+var KEY='eco_db_v1';
+var CO={name:'إيكو لتوزيع الأدوية',person:'ياسر مبروك شكاك',phone:'0124004029'};
+var db=load();
+function blank(){return{products:[],customers:[],suppliers:[],sales:[],purchases:[],payments:[],seq:{sale:0,pur:0,id:0},co:{}}}
+function load(){try{var d=JSON.parse(localStorage.getItem(KEY));if(d&&d.products)return d}catch(e){}return blank()}
+function save(){localStorage.setItem(KEY,JSON.stringify(db))}
+function id(){return ++db.seq.id}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function n(v){v=parseFloat(v);return isNaN(v)?0:v}
+function fm(v){return (Math.round(n(v)*100)/100).toLocaleString('en-US')}
+function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function by(list,i){for(var k=0;k<list.length;k++)if(list[k].id==i)return list[k]}
+function stock(p){return (p.batches||[]).reduce(function(a,b){return a+n(b.qty)},0)}
+function custBal(c){var b=0;db.sales.forEach(function(s){if(s.cust==c)b+=s.total-s.paid});db.payments.forEach(function(p){if(p.type=='in'&&p.party==c)b-=p.amount});return b}
+function supBal(c){var b=0;db.purchases.forEach(function(s){if(s.sup==c)b+=s.total-s.paid});db.payments.forEach(function(p){if(p.type=='out'&&p.party==c)b-=p.amount});return b}
+function daysTo(d){return Math.ceil((new Date(d)-new Date(today()))/86400000)}
+function expiring(days){var r=[];db.products.forEach(function(p){(p.batches||[]).forEach(function(b){if(n(b.qty)>0&&b.exp){var d=daysTo(b.exp);if(d<=days)r.push({p:p,b:b,d:d})}})});return r.sort(function(a,b){return a.d-b.d})}
+function low(){return db.products.filter(function(p){return stock(p)<=n(p.min)})}
+
+var tab='home',q='';
+var TABS=[['home','الرئيسية'],['sales','المبيعات'],['products','الأصناف'],['customers','العملاء'],['more','المزيد']];
+function nav(){document.getElementById('nav').innerHTML=TABS.map(function(t){return '<button class="'+(tab==t[0]||(t[0]=='more'&&['purchases','suppliers','payments','reports','settings','more'].indexOf(tab)>=0)?'on':'')+'" onclick="go(\''+t[0]+'\')">'+t[1]+'</button>'}).join('')}
+function go(t){tab=t;q='';render();window.scrollTo(0,0)}
+function render(){nav();var v={home:home,sales:sales,products:products,customers:customers,more:more,purchases:purchases,suppliers:suppliers,payments:payments,reports:reports,settings:settings}[tab];document.getElementById('app').innerHTML=v()}
+function setq(v){q=v;var pos=document.activeElement&&document.activeElement.selectionStart;render();var e=document.getElementById('q');if(e){e.focus();try{e.setSelectionRange(pos,pos)}catch(x){}}}
+function searchBox(ph){return '<input id="q" class="search" placeholder="'+ph+'" value="'+esc(q)+'" oninput="setq(this.value)">'}
+function match(s){return !q||String(s).toLowerCase().indexOf(q.toLowerCase())>=0}
+
+/* modal */
+function modal(html){close_();var m=document.createElement('div');m.className='modal';m.id='md';m.innerHTML='<div class="mb">'+html+'</div>';m.addEventListener('click',function(e){if(e.target===m)close_()});document.body.appendChild(m)}
+function close_(){var m=document.getElementById('md');if(m)m.remove()}
+function val(i){return document.getElementById(i).value}
+
+/* HOME */
+function home(){
+ var t=today(),mo=t.slice(0,7);
+ var st=0,sm=0,debt=0,pay=0;
+ db.sales.forEach(function(s){if(s.date==t)st+=s.total;if(s.date.slice(0,7)==mo)sm+=s.total});
+ db.customers.forEach(function(c){var b=custBal(c.id);if(b>0)debt+=b});
+ db.suppliers.forEach(function(c){var b=supBal(c.id);if(b>0)pay+=b});
+ var ex=expiring(90),lw=low();
+ var val_=db.products.reduce(function(a,p){return a+(p.batches||[]).reduce(function(x,b){return x+n(b.qty)*n(p.cost)},0)},0);
+ return '<div class="grid"><div class="stat"><small>مبيعات اليوم</small><b class="grn">'+fm(st)+'</b></div><div class="stat"><small>مبيعات الشهر</small><b class="grn">'+fm(sm)+'</b></div>'+
+ '<div class="stat"><small>مستحق من العملاء</small><b class="red">'+fm(debt)+'</b></div><div class="stat"><small>مستحق للموردين</small><b class="amb">'+fm(pay)+'</b></div>'+
+ '<div class="stat"><small>قيمة المخزون (بالتكلفة)</small><b>'+fm(val_)+'</b></div><div class="stat"><small>عدد الأصناف</small><b>'+db.products.length+'</b></div></div>'+
+ '<div class="row" style="margin:12px 0"><button class="btn" onclick="newSale()">+ فاتورة بيع</button><button class="btn o" onclick="newPay(\'in\')">+ تحصيل</button><button class="btn o" onclick="newPur()">+ شراء</button></div>'+
+ '<div class="card"><h2>تنبيهات الصلاحية (خلال 90 يوم)</h2>'+(ex.length?ex.slice(0,8).map(function(e){return '<div class="item"><div class="l">'+esc(e.p.name)+'<small>دفعة '+esc(e.b.no||'-')+' · الكمية '+e.b.qty+'</small></div><span class="tag '+(e.d<0?'r':'a')+'">'+(e.d<0?'منتهي':e.d+' يوم')+'</span></div>'}).join(''):'<div class="empty">لا يوجد</div>')+'</div>'+
+ '<div class="card"><h2>أصناف قاربت على النفاد</h2>'+(lw.length?lw.slice(0,8).map(function(p){return '<div class="item"><div class="l">'+esc(p.name)+'<small>الحد الأدنى '+n(p.min)+'</small></div><span class="tag r">'+stock(p)+'</span></div>'}).join(''):'<div class="empty">لا يوجد</div>')+'</div>'+
+ (db.products.length==0?'<div class="card"><h3>للبدء</h3>1) أضف الأصناف من تبويب الأصناف. 2) أضف العملاء (الصيدليات). 3) سجل شراء لإدخال الكميات للمخزن. 4) اصدر فواتير البيع.<br><small style="color:var(--mut)">البيانات محفوظة على هذا الجهاز فقط. خذ نسخة احتياطية من المزيد > الإعدادات بشكل دوري.</small></div>':'');
+}
+
+/* PRODUCTS */
+function products(){
+ var l=db.products.filter(function(p){return match(p.name)});
+ return '<div class="row" style="justify-content:space-between"><h2>الأصناف</h2><button class="btn s" onclick="editProd()">+ صنف</button></div>'+searchBox('بحث عن صنف')+'<div class="card">'+(l.length?l.map(function(p){var s=stock(p);return '<div class="item" onclick="viewProd('+p.id+')"><div class="l"><b>'+esc(p.name)+'</b><small>'+esc(p.form||'')+' · بيع '+fm(p.price)+' · تكلفة '+fm(p.cost)+'</small></div><span class="tag '+(s<=n(p.min)?'r':'')+'">'+s+' '+esc(p.unit||'')+'</span></div>'}).join(''):'<div class="empty">لا توجد أصناف</div>')+'</div>';
+}
+function editProd(i){var p=i?by(db.products,i):{};modal('<h2>'+(i?'تعديل صنف':'صنف جديد')+'</h2><label>اسم الصنف</label><input id="a" value="'+esc(p.name)+'"><label>الشكل (أقراص، شراب، حقن...)</label><input id="b" value="'+esc(p.form)+'"><label>الوحدة (علبة، شريط...)</label><input id="c" value="'+esc(p.unit||'علبة')+'"><div class="grid"><div><label>سعر التكلفة</label><input id="d" type="number" inputmode="decimal" value="'+(p.cost||'')+'"></div><div><label>سعر البيع</label><input id="e" type="number" inputmode="decimal" value="'+(p.price||'')+'"></div></div><label>الحد الأدنى للتنبيه</label><input id="f" type="number" inputmode="numeric" value="'+(p.min==null?5:p.min)+'"><div class="row" style="margin-top:12px"><button class="btn" onclick="saveProd('+(i||0)+')">حفظ</button><button class="btn o" onclick="close_()">إلغاء</button></div>')}
+function saveProd(i){var nm=val('a').trim();if(!nm){alert('اكتب اسم الصنف');return}var p=i?by(db.products,i):{id:id(),batches:[]};p.name=nm;p.form=val('b');p.unit=val('c');p.cost=n(val('d'));p.price=n(val('e'));p.min=n(val('f'));if(!i)db.products.push(p);save();close_();render()}
+function viewProd(i){var p=by(db.products,i);modal('<h2>'+esc(p.name)+'</h2><div>المخزون: <b>'+stock(p)+'</b> '+esc(p.unit||'')+'</div><h3 style="margin-top:10px">الدفعات</h3>'+((p.batches||[]).filter(function(b){return n(b.qty)>0}).map(function(b){var d=b.exp?daysTo(b.exp):null;return '<div class="item"><div class="l">دفعة '+esc(b.no||'-')+'<small>صلاحية '+esc(b.exp||'-')+'</small></div><span class="tag '+(d!=null&&d<0?'r':d!=null&&d<=90?'a':'')+'">'+b.qty+'</span></div>'}).join('')||'<div class="empty">لا توجد كمية</div>')+'<div class="row" style="margin-top:12px"><button class="btn s" onclick="editProd('+i+')">تعديل</button><button class="btn s o" onclick="adjust('+i+')">تسوية جرد</button><button class="btn s d" onclick="delProd('+i+')">حذف</button><button class="btn s o" onclick="close_()">إغلاق</button></div>')}
+function delProd(i){var used=db.sales.concat(db.purchases).some(function(s){return s.items.some(function(x){return x.pid==i})});if(used&&!confirm('الصنف له حركات سابقة. الحذف بيخليها بدون اسم. تحذف؟'))return;if(!used&&!confirm('حذف الصنف؟'))return;db.products=db.products.filter(function(p){return p.id!=i});save();close_();render()}
+function adjust(i){var p=by(db.products,i);modal('<h2>تسوية جرد: '+esc(p.name)+'</h2><div>الكمية في النظام: '+stock(p)+'</div><label>الكمية الفعلية بعد الجرد</label><input id="a" type="number" inputmode="numeric"><small style="color:var(--mut)">الفرق بيتعدل على أقدم دفعة، أو بيتضاف كدفعة جرد لو زاد.</small><div class="row" style="margin-top:12px"><button class="btn" onclick="doAdj('+i+')">تطبيق</button><button class="btn o" onclick="close_()">إلغاء</button></div>')}
+function doAdj(i){var p=by(db.products,i),t=n(val('a')),d=t-stock(p);if(d>0){p.batches.push({no:'جرد',exp:'',qty:d})}else if(d<0){takeStock(p,-d)}save();close_();render()}
+function takeStock(p,qty){var bs=(p.batches||[]).filter(function(b){return n(b.qty)>0}).sort(function(a,b){return (a.exp||'9999')<(b.exp||'9999')?-1:1});bs.forEach(function(b){if(qty<=0)return;var t=Math.min(n(b.qty),qty);b.qty=n(b.qty)-t;qty-=t})}
+
+/* CUSTOMERS */
+function customers(){
+ var l=db.customers.filter(function(c){return match(c.name+' '+(c.phone||''))});
+ return '<div class="row" style="justify-content:space-between"><h2>العملاء (الصيدليات)</h2><button class="btn s" onclick="editCust()">+ عميل</button></div>'+searchBox('بحث بالاسم أو الهاتف')+'<div class="card">'+(l.length?l.map(function(c){var b=custBal(c.id);return '<div class="item" onclick="viewCust('+c.id+')"><div class="l"><b>'+esc(c.name)+'</b><small class="num">'+esc(c.phone||'')+' '+esc(c.addr||'')+'</small></div><span class="tag '+(b>0?'r':'')+'">'+(b>0?'عليه '+fm(b):b<0?'له '+fm(-b):'مسدد')+'</span></div>'}).join(''):'<div class="empty">لا يوجد عملاء</div>')+'</div>';
+}
+function editCust(i){var c=i?by(db.customers,i):{};modal('<h2>'+(i?'تعديل عميل':'عميل جديد')+'</h2><label>الاسم (صيدلية / مخزن)</label><input id="a" value="'+esc(c.name)+'"><label>الهاتف</label><input id="b" inputmode="tel" value="'+esc(c.phone)+'"><label>العنوان</label><input id="c" value="'+esc(c.addr)+'"><div class="row" style="margin-top:12px"><button class="btn" onclick="saveCust('+(i||0)+')">حفظ</button><button class="btn o" onclick="close_()">إلغاء</button></div>')}
+function saveCust(i){var nm=val('a').trim();if(!nm){alert('اكتب الاسم');return}var c=i?by(db.customers,i):{id:id()};c.name=nm;c.phone=val('b');c.addr=val('c');if(!i)db.customers.push(c);save();close_();render()}
+function viewCust(i){var c=by(db.customers,i),b=custBal(i);var ev=[];db.sales.forEach(function(s){if(s.cust==i)ev.push({d:s.date,t:'فاتورة '+s.no,a:s.total,k:'s',id:s.id})});db.payments.forEach(function(p){if(p.type=='in'&&p.party==i)ev.push({d:p.date,t:'تحصيل',a:-p.amount,k:'p'})});ev.sort(function(a,b){return a.d<b.d?1:-1});
+ modal('<h2>'+esc(c.name)+'</h2><div class="num">'+esc(c.phone||'')+'</div><div class="tot '+(b>0?'red':'')+'">الرصيد: '+(b>0?'عليه ':b<0?'له ':'')+fm(Math.abs(b))+'</div><div class="row" style="margin:10px 0"><button class="btn s" onclick="newSale('+i+')">فاتورة</button><button class="btn s o" onclick="newPay(\'in\','+i+')">تحصيل</button>'+(c.phone?'<a class="btn s o" style="text-decoration:none" href="tel:'+esc(c.phone)+'">اتصال</a>':'')+'<button class="btn s o" onclick="editCust('+i+')">تعديل</button><button class="btn s d" onclick="delCust('+i+')">حذف</button></div><h3>كشف الحساب</h3>'+(ev.map(function(e){return '<div class="item" '+(e.k=='s'?'onclick="showSale('+e.id+')"':'')+'><div class="l">'+e.t+'<small>'+e.d+'</small></div><b class="'+(e.a<0?'grn':'')+'">'+fm(e.a)+'</b></div>'}).join('')||'<div class="empty">لا توجد حركات</div>'))}
+function delCust(i){if(!confirm('حذف العميل؟ فواتيره بتفضل في السجل.'))return;db.customers=db.customers.filter(function(c){return c.id!=i});save();close_();render()}
+
+/* SUPPLIERS */
+function suppliers(){var l=db.suppliers.filter(function(c){return match(c.name)});return '<div class="row" style="justify-content:space-between"><h2>الموردون</h2><button class="btn s" onclick="editSup()">+ مورد</button></div>'+searchBox('بحث')+'<div class="card">'+(l.length?l.map(function(c){var b=supBal(c.id);return '<div class="item" onclick="viewSup('+c.id+')"><div class="l"><b>'+esc(c.name)+'</b><small class="num">'+esc(c.phone||'')+'</small></div><span class="tag '+(b>0?'a':'')+'">'+(b>0?'له '+fm(b):'مسدد')+'</span></div>'}).join(''):'<div class="empty">لا يوجد موردون</div>')+'</div>'}
+function editSup(i){var c=i?by(db.suppliers,i):{};modal('<h2>'+(i?'تعديل مورد':'مورد جديد')+'</h2><label>الاسم</label><input id="a" value="'+esc(c.name)+'"><label>الهاتف</label><input id="b" inputmode="tel" value="'+esc(c.phone)+'"><div class="row" style="margin-top:12px"><button class="btn" onclick="saveSup('+(i||0)+')">حفظ</button><button class="btn o" onclick="close_()">إلغاء</button></div>')}
+function saveSup(i){var nm=val('a').trim();if(!nm){alert('اكتب الاسم');return}var c=i?by(db.suppliers,i):{id:id()};c.name=nm;c.phone=val('b');if(!i)db.suppliers.push(c);save();close_();render()}
+function viewSup(i){var c=by(db.suppliers,i),b=supBal(i);modal('<h2>'+esc(c.name)+'</h2><div class="tot">المستحق له: '+fm(Math.max(b,0))+'</div><div class="row" style="margin:10px 0"><button class="btn s" onclick="newPur('+i+')">شراء</button><button class="btn s o" onclick="newPay(\'out\','+i+')">سداد</button><button class="btn s o" onclick="editSup('+i+')">تعديل</button><button class="btn s d" onclick="delSup('+i+')">حذف</button></div>')}
+function delSup(i){if(!confirm('حذف المورد؟'))return;db.suppliers=db.suppliers.filter(function(c){return c.id!=i});save();close_();render()}
+
+/* SALES */
+var cart=[];
+function sales(){var l=db.sales.slice().reverse().filter(function(s){var c=by(db.customers,s.cust);return match(s.no+' '+(c?c.name:'')+' '+s.date)});return '<div class="row" style="justify-content:space-between"><h2>فواتير البيع</h2><button class="btn s" onclick="newSale()">+ فاتورة</button></div>'+searchBox('بحث بالرقم أو العميل أو التاريخ')+'<div class="card">'+(l.length?l.slice(0,100).map(function(s){var c=by(db.customers,s.cust);return '<div class="item" onclick="showSale('+s.id+')"><div class="l"><b>#'+s.no+' '+esc(c?c.name:'عميل نقدي')+'</b><small>'+s.date+'</small></div><div style="text-align:left"><b>'+fm(s.total)+'</b>'+(s.total-s.paid>0.001?'<small class="red">باقي '+fm(s.total-s.paid)+'</small>':'<small class="grn">مسدد</small>')+'</div></div>'}).join(''):'<div class="empty">لا توجد فواتير</div>')+'</div>'}
+function newSale(cid){cart=[];saleForm(cid||'')}
+function saleForm(cid){
+ var cs='<option value="">عميل نقدي</option>'+db.customers.map(function(c){return '<option value="'+c.id+'" '+(c.id==cid?'selected':'')+'>'+esc(c.name)+'</option>'}).join('');
+ var ps=db.products.filter(function(p){return stock(p)>0}).map(function(p){return '<option value="'+p.id+'">'+esc(p.name)+' ('+stock(p)+')</option>'}).join('');
+ var sub=cart.reduce(function(a,x){return a+x.qty*x.price},0);
+ modal('<h2>فاتورة بيع جديدة</h2><label>العميل</label><select id="cu">'+cs+'</select><label>التاريخ</label><input id="dt" type="date" value="'+today()+'"><label>إضافة صنف</label><div class="row"><select id="pp" style="flex:2" onchange="pickPrice()"><option value="">اختر صنف</option>'+ps+'</select><input id="pq" style="flex:1" type="number" inputmode="numeric" placeholder="الكمية"><input id="pr" style="flex:1" type="number" inputmode="decimal" placeholder="السعر"></div><button class="btn s o" style="margin-top:8px" onclick="addCart()">+ إضافة للفاتورة</button>'+
+ '<div style="margin-top:10px">'+(cart.map(function(x,k){return '<div class="item"><div class="l">'+esc(x.name)+'<small>'+x.qty+' × '+fm(x.price)+'</small></div><div><b>'+fm(x.qty*x.price)+'</b> <button class="btn s d" onclick="rmCart('+k+')">x</button></div></div>'}).join('')||'<div class="empty">لم تتم إضافة أصناف</div>')+'</div>'+
+ '<div class="grid"><div><label>خصم</label><input id="ds" type="number" inputmode="decimal" value="0" oninput="calcSale()"></div><div><label>المدفوع الآن</label><input id="pd" type="number" inputmode="decimal" value="0"></div></div><div class="tot" style="margin:10px 0">الإجمالي: <span id="tt">'+fm(sub)+'</span></div><div class="row"><button class="btn" onclick="saveSale()">حفظ الفاتورة</button><button class="btn s o" onclick="payAll()">مدفوعة بالكامل</button><button class="btn o" onclick="close_()">إلغاء</button></div>');
+}
+function keepForm(){return{cu:val('cu'),dt:val('dt')}}
+function pickPrice(){var p=by(db.products,val('pp'));if(p)document.getElementById('pr').value=p.price}
+function addCart(){var p=by(db.products,val('pp')),qty=n(val('pq')),pr=n(val('pr'));if(!p||qty<=0){alert('اختر الصنف والكمية');return}var inCart=cart.filter(function(x){return x.pid==p.id}).reduce(function(a,x){return a+x.qty},0);if(inCart+qty>stock(p)){alert('الكمية المتاحة '+stock(p)+' فقط');return}var k=keepForm(),ds=val('ds'),pd=val('pd');cart.push({pid:p.id,name:p.name,qty:qty,price:pr||p.price});saleForm(k.cu);document.getElementById('dt').value=k.dt;document.getElementById('ds').value=ds;document.getElementById('pd').value=pd;calcSale()}
+function rmCart(k){var c=val('cu'),dt=val('dt'),ds=val('ds'),pd=val('pd');cart.splice(k,1);saleForm(c);document.getElementById('dt').value=dt;document.getElementById('ds').value=ds;document.getElementById('pd').value=pd;calcSale()}
+function cartTotal(){return Math.max(0,cart.reduce(function(a,x){return a+x.qty*x.price},0)-n(val('ds')))}
+function calcSale(){document.getElementById('tt').textContent=fm(cartTotal())}
+function payAll(){document.getElementById('pd').value=cartTotal()}
+function saveSale(){
+ if(!cart.length){alert('أضف أصناف للفاتورة');return}
+ var t=cartTotal(),pd=Math.min(n(val('pd')),t),cu=val('cu');
+ if(!cu&&pd<t-0.001){alert('العميل النقدي لازم يدفع كامل المبلغ. اختر عميل لو في باقي.');return}
+ cart.forEach(function(x){takeStock(by(db.products,x.pid),x.qty)});
+ var s={id:id(),no:++db.seq.sale,date:val('dt')||today(),cust:cu?+cu:0,items:cart.map(function(x){return{pid:x.pid,name:x.name,qty:x.qty,price:x.price}}),discount:n(val('ds')),total:t,paid:pd};
+ db.sales.push(s);save();cart=[];showSale(s.id);render()}
+function showSale(i){var s=by(db.sales,i),c=by(db.customers,s.cust),sub=s.items.reduce(function(a,x){return a+x.qty*x.price},0);
+ modal('<div style="text-align:center"><b style="font-size:18px">إيكو لتوزيع الأدوية</b><div>ياسر مبروك شكاك · <span class="num">0124004029</span></div></div><hr><div class="row" style="justify-content:space-between"><b>فاتورة #'+s.no+'</b><span>'+s.date+'</span></div><div>العميل: '+esc(c?c.name:'نقدي')+'</div><table><tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr>'+s.items.map(function(x){return '<tr><td>'+esc(x.name)+'</td><td>'+x.qty+'</td><td>'+fm(x.price)+'</td><td>'+fm(x.qty*x.price)+'</td></tr>'}).join('')+'</table><div style="margin-top:8px">المجموع: '+fm(sub)+(s.discount?'<br>الخصم: '+fm(s.discount):'')+'<br><b>الإجمالي: '+fm(s.total)+'</b><br>المدفوع: '+fm(s.paid)+'<br><b class="'+(s.total-s.paid>0.001?'red':'grn')+'">المتبقي: '+fm(s.total-s.paid)+'</b></div><div class="row noprint" style="margin-top:12px"><button class="btn s" onclick="window.print()">طباعة</button><a class="btn s o" style="text-decoration:none" target="_blank" rel="noopener" href="'+waLink(s,c,sub)+'">مشاركة واتساب</a><button class="btn s d" onclick="delSale('+i+')">إلغاء الفاتورة</button><button class="btn s o" onclick="close_()">إغلاق</button></div>')}
+function waLink(s,c,sub){var t='إيكو لتوزيع الأدوية\nفاتورة #'+s.no+' - '+s.date+'\n'+s.items.map(function(x){return x.name+' '+x.qty+' × '+fm(x.price)}).join('\n')+'\nالإجمالي: '+fm(s.total)+'\nالمدفوع: '+fm(s.paid)+'\nالمتبقي: '+fm(s.total-s.paid);var ph=c&&c.phone?c.phone.replace(/\D/g,''):'';if(ph.charAt(0)=='0')ph='249'+ph.slice(1);return 'https://wa.me/'+ph+'?text='+encodeURIComponent(t)}
+function delSale(i){if(!confirm('إلغاء الفاتورة؟ الكميات هترجع للمخزن.'))return;var s=by(db.sales,i);s.items.forEach(function(x){var p=by(db.products,x.pid);if(p)p.batches.push({no:'مرتجع #'+s.no,exp:'',qty:x.qty})});db.sales=db.sales.filter(function(x){return x.id!=i});save();close_();render()}
+
+/* PURCHASES */
+var pcart=[];
+function purchases(){var l=db.purchases.slice().reverse();return '<div class="row" style="justify-content:space-between"><h2>المشتريات (إدخال مخزن)</h2><button class="btn s" onclick="newPur()">+ شراء</button></div><div class="card">'+(l.length?l.slice(0,100).map(function(s){var c=by(db.suppliers,s.sup);return '<div class="item"><div class="l"><b>'+esc(c?c.name:'بدون مورد')+'</b><small>'+s.date+' · '+s.items.length+' أصناف</small></div><div style="text-align:left"><b>'+fm(s.total)+'</b>'+(s.total-s.paid>0.001?'<small class="amb">باقي '+fm(s.total-s.paid)+'</small>':'')+'</div></div>'}).join(''):'<div class="empty">لا توجد مشتريات</div>')+'</div>'}
+function newPur(sid){pcart=[];purForm(sid||'')}
+function purForm(sid){
+ var ss='<option value="">بدون مورد</option>'+db.suppliers.map(function(c){return '<option value="'+c.id+'" '+(c.id==sid?'selected':'')+'>'+esc(c.name)+'</option>'}).join('');
+ var ps='<option value="">اختر صنف</option>'+db.products.map(function(p){return '<option value="'+p.id+'">'+esc(p.name)+'</option>'}).join('');
+ var tot=pcart.reduce(function(a,x){return a+x.qty*x.cost},0);
+ modal('<h2>شراء / إدخال مخزن</h2><label>المورد</label><select id="su">'+ss+'</select><label>التاريخ</label><input id="dt" type="date" value="'+today()+'"><label>الصنف</label><select id="pp">'+ps+'</select><div class="grid"><div><label>الكمية</label><input id="pq" type="number" inputmode="numeric"></div><div><label>سعر التكلفة</label><input id="pr" type="number" inputmode="decimal"></div><div><label>رقم الدفعة</label><input id="pb"></div><div><label>تاريخ الصلاحية</label><input id="pe" type="date"></div></div><button class="btn s o" style="margin-top:8px" onclick="addPcart()">+ إضافة</button><div style="margin-top:10px">'+(pcart.map(function(x,k){return '<div class="item"><div class="l">'+esc(x.name)+'<small>'+x.qty+' × '+fm(x.cost)+' · دفعة '+esc(x.no||'-')+' · '+esc(x.exp||'-')+'</small></div><button class="btn s d" onclick="rmP('+k+')">x</button></div>'}).join('')||'<div class="empty">لم تتم إضافة أصناف</div>')+'</div><div class="tot" style="margin:10px 0">الإجمالي: '+fm(tot)+'</div><label>المدفوع للمورد</label><input id="pd" type="number" inputmode="decimal" value="'+tot+'"><div class="row" style="margin-top:12px"><button class="btn" onclick="savePur()">حفظ</button><button class="btn o" onclick="close_()">إلغاء</button></div>');
+}
+function pkeep(){return{su:val('su'),dt:val('dt')}}
+function addPcart(){var p=by(db.products,val('pp')),qty=n(val('pq'));if(!p||qty<=0){alert('اختر الصنف والكمية');return}var k=pkeep();pcart.push({pid:p.id,name:p.name,qty:qty,cost:n(val('pr'))||p.cost,no:val('pb'),exp:val('pe')});purForm(k.su);document.getElementById('dt').value=k.dt}
+function rmP(k){var s=val('su'),d=val('dt');pcart.splice(k,1);purForm(s);document.getElementById('dt').value=d}
+function savePur(){if(!pcart.length){alert('أضف أصناف');return}var tot=pcart.reduce(function(a,x){return a+x.qty*x.cost},0);var su=val('su');if(!su&&n(val('pd'))<tot-0.001){alert('اختر مورد لو في مبلغ باقي');return}pcart.forEach(function(x){var p=by(db.products,x.pid);p.batches=p.batches||[];p.batches.push({no:x.no,exp:x.exp,qty:x.qty});p.cost=x.cost});db.purchases.push({id:id(),no:++db.seq.pur,date:val('dt')||today(),sup:su?+su:0,items:pcart.map(function(x){return{pid:x.pid,name:x.name,qty:x.qty,cost:x.cost,no:x.no,exp:x.exp}}),total:tot,paid:Math.min(n(val('pd')),tot)});save();pcart=[];close_();render()}
+
+/* PAYMENTS */
+function payments(){var l=db.payments.slice().reverse();return '<div class="row" style="justify-content:space-between"><h2>التحصيل والسداد</h2></div><div class="row" style="margin-bottom:10px"><button class="btn s" onclick="newPay(\'in\')">+ تحصيل من عميل</button><button class="btn s o" onclick="newPay(\'out\')">+ سداد لمورد</button></div><div class="card">'+(l.length?l.slice(0,100).map(function(p){var c=by(p.type=='in'?db.customers:db.suppliers,p.party);return '<div class="item"><div class="l"><b>'+(p.type=='in'?'تحصيل من ':'سداد إلى ')+esc(c?c.name:'-')+'</b><small>'+p.date+' '+esc(p.note||'')+'</small></div><b class="'+(p.type=='in'?'grn':'amb')+'">'+fm(p.amount)+'</b></div>'}).join(''):'<div class="empty">لا توجد حركات</div>')+'</div>'}
+function newPay(type,pid){var l=type=='in'?db.customers:db.suppliers;if(!l.length){alert(type=='in'?'أضف عميل أول':'أضف مورد أول');return}modal('<h2>'+(type=='in'?'تحصيل من عميل':'سداد لمورد')+'</h2><label>'+(type=='in'?'العميل':'المورد')+'</label><select id="pa">'+l.map(function(c){var b=type=='in'?custBal(c.id):supBal(c.id);return '<option value="'+c.id+'" '+(c.id==pid?'selected':'')+'>'+esc(c.name)+' (باقي '+fm(Math.max(b,0))+')</option>'}).join('')+'</select><label>المبلغ</label><input id="am" type="number" inputmode="decimal"><label>التاريخ</label><input id="dt" type="date" value="'+today()+'"><label>ملاحظة</label><input id="nt"><div class="row" style="margin-top:12px"><button class="btn" onclick="savePay(\''+type+'\')">حفظ</button><button class="btn o" onclick="close_()">إلغاء</button></div>')}
+function savePay(type){var a=n(val('am'));if(a<=0){alert('اكتب المبلغ');return}db.payments.push({id:id(),type:type,party:+val('pa'),amount:a,date:val('dt')||today(),note:val('nt')});save();close_();render()}
+
+/* REPORTS */
+var rf=today().slice(0,8)+'01',rt=today();
+function reports(){
+ var ss=db.sales.filter(function(s){return s.date>=rf&&s.date<=rt});
+ var tot=ss.reduce(function(a,s){return a+s.total},0),paid=ss.reduce(function(a,s){return a+s.paid},0),cost=0,pr={};
+ ss.forEach(function(s){s.items.forEach(function(x){var p=by(db.products,x.pid);cost+=x.qty*(p?n(p.cost):0);pr[x.name]=(pr[x.name]||0)+x.qty*x.price})});
+ var top=Object.keys(pr).map(function(k){return[k,pr[k]]}).sort(function(a,b){return b[1]-a[1]}).slice(0,8);
+ var inc=db.payments.filter(function(p){return p.type=='in'&&p.date>=rf&&p.date<=rt}).reduce(function(a,p){return a+p.amount},0);
+ var debtors=db.customers.map(function(c){return[c,custBal(c.id)]}).filter(function(x){return x[1]>0.001}).sort(function(a,b){return b[1]-a[1]});
+ return '<h2>التقارير</h2><div class="card"><div class="grid"><div><label>من</label><input type="date" value="'+rf+'" onchange="rf=this.value;render()"></div><div><label>إلى</label><input type="date" value="'+rt+'" onchange="rt=this.value;render()"></div></div></div>'+
+ '<div class="grid"><div class="stat"><small>إجمالي المبيعات</small><b class="grn">'+fm(tot)+'</b></div><div class="stat"><small>عدد الفواتير</small><b>'+ss.length+'</b></div><div class="stat"><small>المقبوض وقت البيع</small><b>'+fm(paid)+'</b></div><div class="stat"><small>تحصيلات من العملاء</small><b>'+fm(inc)+'</b></div><div class="stat"><small>الربح التقديري</small><b class="grn">'+fm(tot-cost)+'</b><small>المبيعات ناقص التكلفة الحالية</small></div><div class="stat"><small>أصناف تحت الحد</small><b class="red">'+low().length+'</b></div></div>'+
+ '<div class="card" style="margin-top:12px"><h2>الأكثر مبيعا</h2>'+(top.map(function(t){return '<div class="item"><span>'+esc(t[0])+'</span><b>'+fm(t[1])+'</b></div>'}).join('')||'<div class="empty">لا توجد مبيعات</div>')+'</div>'+
+ '<div class="card"><h2>ديون العملاء</h2>'+(debtors.map(function(d){return '<div class="item" onclick="viewCust('+d[0].id+')"><span>'+esc(d[0].name)+'</span><b class="red">'+fm(d[1])+'</b></div>'}).join('')||'<div class="empty">لا توجد ديون</div>')+'</div>'+
+ '<div class="card"><h2>صلاحية الأصناف (خلال 180 يوم أو منتهية)</h2>'+(expiring(180).map(function(e){return '<div class="item"><div class="l">'+esc(e.p.name)+'<small>دفعة '+esc(e.b.no||'-')+' · '+e.b.exp+' · كمية '+e.b.qty+'</small></div><span class="tag '+(e.d<0?'r':'a')+'">'+(e.d<0?'منتهي':e.d+' يوم')+'</span></div>'}).join('')||'<div class="empty">لا يوجد</div>')+'</div>'+
+ '<button class="btn o" onclick="csv(\'sales\')">تصدير المبيعات CSV</button> <button class="btn o" onclick="csv(\'stock\')">تصدير المخزون CSV</button>';
+}
+function dl(name,text,type){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500)}
+function csv(w){var r=[];if(w=='sales'){r.push(['رقم','التاريخ','العميل','الإجمالي','المدفوع','المتبقي']);db.sales.forEach(function(s){var c=by(db.customers,s.cust);r.push([s.no,s.date,c?c.name:'نقدي',s.total,s.paid,s.total-s.paid])})}else{r.push(['الصنف','المخزون','التكلفة','السعر']);db.products.forEach(function(p){r.push([p.name,stock(p),p.cost,p.price])})}dl('eco-'+w+'.csv','\ufeff'+r.map(function(x){return x.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"'}).join(',')}).join('\n'),'text/csv')}
+
+/* MORE / SETTINGS */
+function more(){return '<h2>المزيد</h2><div class="card">'+[['purchases','المشتريات وإدخال المخزن'],['suppliers','الموردون'],['payments','التحصيل والسداد'],['reports','التقارير'],['settings','الإعدادات والنسخ الاحتياطي']].map(function(t){return '<div class="item" onclick="go(\''+t[0]+'\')"><b>'+t[1]+'</b><span>›</span></div>'}).join('')+'<div class="item"><a href="about.html" style="color:var(--g);font-weight:700;text-decoration:none">صفحة تعريف الشركة</a></div></div>'}
+function settings(){return '<h2>الإعدادات والنسخ الاحتياطي</h2><div class="card"><h3>نسخة احتياطية</h3><p style="margin:0 0 8px;color:var(--mut)">البيانات محفوظة على هذا الجهاز فقط. خذ نسخة بشكل دوري واحتفظ بها في مكان آمن (واتساب، جوجل درايف).</p><div class="row"><button class="btn" onclick="backup()">تنزيل نسخة احتياطية</button><button class="btn o" onclick="document.getElementById(\'imp\').click()">استرجاع نسخة</button></div><input id="imp" type="file" accept=".json,application/json" style="display:none" onchange="restore(this)"><div class="note" style="margin-top:8px;color:var(--mut);font-size:13px">آخر نسخة: '+esc(localStorage.getItem('eco_last_backup')||'لم تؤخذ بعد')+'</div></div><div class="card"><h3>مسح كل البيانات</h3><button class="btn d" onclick="wipe()">مسح كل شيء</button></div>'}
+function backup(){dl('eco-backup-'+today()+'.json',JSON.stringify(db),'application/json');localStorage.setItem('eco_last_backup',today());render()}
+function restore(el){var f=el.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(!d.products||!d.sales)throw 0;if(!confirm('الاسترجاع هيستبدل كل البيانات الحالية. متأكد؟'))return;db=d;save();alert('تم الاسترجاع');render()}catch(e){alert('الملف غير صالح')}};r.readAsText(f)}
+function wipe(){if(!confirm('هتمسح كل البيانات نهائيا. خذ نسخة احتياطية أول. متأكد؟'))return;if(!confirm('تأكيد أخير: مسح كل البيانات؟'))return;db=blank();save();go('home')}
+
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+render();
 </script>
 </body>
 </html>
