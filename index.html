@@ -211,7 +211,7 @@ function reports(){
  '<div class="card"><h2>صلاحية الأصناف (خلال 180 يوم أو منتهية)</h2>'+(expiring(180).map(function(e){return '<div class="item"><div class="l">'+esc(e.p.name)+'<small>دفعة '+esc(e.b.no||'-')+' · '+e.b.exp+' · كمية '+e.b.qty+'</small></div><span class="tag '+(e.d<0?'r':'a')+'">'+(e.d<0?'منتهي':e.d+' يوم')+'</span></div>'}).join('')||'<div class="empty">لا يوجد</div>')+'</div>'+
  '<button class="btn o" onclick="csv(\'sales\')">تصدير المبيعات CSV</button> <button class="btn o" onclick="csv(\'stock\')">تصدير المخزون CSV</button>';
 }
-function dl(name,text,type){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500)}
+function dl(name,text,type){if(window.AndroidBridge&&AndroidBridge.save){AndroidBridge.save(name,text);return}var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500)}
 function csv(w){var r=[];if(w=='sales'){r.push(['رقم','التاريخ','العميل','الإجمالي','المدفوع','المتبقي']);db.sales.forEach(function(s){var c=by(db.customers,s.cust);r.push([s.no,s.date,c?c.name:'نقدي',s.total,s.paid,s.total-s.paid])})}else{r.push(['الصنف','المخزون','التكلفة','السعر']);db.products.forEach(function(p){r.push([p.name,stock(p),p.cost,p.price])})}dl('eco-'+w+'.csv','\ufeff'+r.map(function(x){return x.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"'}).join(',')}).join('\n'),'text/csv')}
 
 /* MORE / SETTINGS */
