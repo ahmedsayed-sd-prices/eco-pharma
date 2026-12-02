@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b6b57">
+<title>إيكو لتوزيع الأدوية</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+:root{--g:#0b6b57;--g2:#0e8a6f;--bg:#f3f8f6;--ink:#10231e;--mut:#5b716a;--card:#fff;--line:#dbe8e3}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic","Noto Sans Arabic",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7}
+header{background:linear-gradient(160deg,var(--g),var(--g2));color:#fff;padding:28px 20px 56px;text-align:center}
+.logo{width:76px;height:76px;margin:0 auto 10px;display:block}
+h1{margin:0;font-size:28px;letter-spacing:.5px}
+header p{margin:4px 0 0;opacity:.92;font-size:15px}
+main{max-width:640px;margin:-34px auto 0;padding:0 16px 90px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 2px 10px rgba(11,107,87,.07)}
+h2{margin:0 0 10px;font-size:19px;color:var(--g)}
+ul{margin:0;padding:0 18px 0 0}
+li{margin:4px 0}
+.contact-name{font-size:18px;font-weight:700}
+.contact-role{color:var(--mut);font-size:14px}
+.num{direction:ltr;unicode-bidi:embed;display:inline-block;font-size:22px;font-weight:700;letter-spacing:1px;margin:6px 0}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.btn{flex:1;min-width:130px;text-align:center;text-decoration:none;border:0;border-radius:12px;padding:13px 12px;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer;color:#fff;background:var(--g)}
+.btn.wa{background:#1f9d55}
+.btn.alt{background:#fff;color:var(--g);border:2px solid var(--g)}
+label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
+input,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px;font-size:16px;font-family:inherit;background:#fbfdfc;color:var(--ink)}
+textarea{min-height:100px;resize:vertical}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:6px 16px 30px}
+.bar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;max-width:none}
+.bar .btn{padding:12px}
+</style>
+</head>
+<body>
+<header>
+<svg class="logo" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="28" fill="#fff"/><path d="M52 24h16v28h28v16H68v28H52V68H24V52h28z" fill="#0b6b57"/><circle cx="60" cy="60" r="9" fill="#fff"/></svg>
+<h1>إيكو</h1>
+<p>لتوزيع الأدوية</p>
+</header>
+<main>
+<section class="card">
+<h2>عن الشركة</h2>
+<p style="margin:0">إيكو شركة لتوزيع الأدوية، بتخدم الصيدليات والمخازن والمراكز الصحية. للاستفسار أو طلب الأصناف تواصل معنا مباشرة.</p>
+</section>
+
+<section class="card">
+<h2>خدماتنا</h2>
+<ul>
+<li>توزيع الأدوية للصيدليات والمخازن</li>
+<li>الرد على استفسارات الأصناف والتوفر</li>
+<li>استقبال طلبات التوريد</li>
+</ul>
+</section>
+
+<section class="card" id="contact">
+<h2>للتواصل</h2>
+<div class="contact-name">ياسر مبروك شكاك</div>
+<div class="contact-role">التواصل والطلبات</div>
+<a class="num" href="tel:0124004029">0124004029</a>
+<div class="btns">
+<a class="btn" href="tel:0124004029">اتصال</a>
+<a class="btn wa" id="wa1" href="https://wa.me/249124004029" target="_blank" rel="noopener">واتساب</a>
+</div>
+</section>
+
+<section class="card">
+<h2>أرسل طلب أو استفسار</h2>
+<form id="f">
+<label for="n">الاسم / اسم الصيدلية</label>
+<input id="n" autocomplete="name" required>
+<label for="m">الطلب أو الاستفسار</label>
+<textarea id="m" placeholder="اكتب الأصناف والكميات المطلوبة" required></textarea>
+<div class="btns"><button class="btn wa" type="submit">إرسال عبر واتساب</button></div>
+<div class="note">الرسالة بتفتح في واتساب جاهزة للإرسال لياسر مبروك شكاك.</div>
+</form>
+</section>
+</main>
+<footer>© إيكو لتوزيع الأدوية</footer>
+<div class="bar"><a class="btn" href="tel:0124004029">اتصال</a><a class="btn wa" href="https://wa.me/249124004029" target="_blank" rel="noopener">واتساب</a></div>
+<script>
+document.getElementById('f').addEventListener('submit',function(e){
+ e.preventDefault();
+ var t='السلام عليكم، أنا '+document.getElementById('n').value.trim()+'\n'+document.getElementById('m').value.trim();
+ window.open('https://wa.me/249124004029?text='+encodeURIComponent(t),'_blank');
+});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+</script>
+</body>
+</html>
