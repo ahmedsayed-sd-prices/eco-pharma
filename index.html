@@ -81,7 +81,7 @@ function apcAsk(msg){if(window._apc!==undefined){var v=window._apc;window._apc=u
 var KEY='eco_db_v1';
 var CO={name:'إيكو لتوزيع الأدوية',person:'ياسر مبروك شكاك',phone:'0124004029'};
 var db=load();
-var APP_V='4.2';var PH='<div class="thumb ph"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#9bb5ab" stroke-width="1.6" stroke-linecap="round"><g transform="rotate(-45 12 12)"><rect x="2.5" y="8" width="19" height="8" rx="4"/><path d="M12 8v8"/></g></svg></div>';
+var APP_V='4.3';var PH='<div class="thumb ph"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#9bb5ab" stroke-width="1.6" stroke-linecap="round"><g transform="rotate(-45 12 12)"><rect x="2.5" y="8" width="19" height="8" rx="4"/><path d="M12 8v8"/></g></svg></div>';
 function migrate(d){d.expenses=d.expenses||[];d.returns=d.returns||[];d.closings=d.closings||[];d.seq=d.seq||{sale:0,pur:0,id:0};d.seq.ret=d.seq.ret||0;d.audit=d.audit||[];d.prices=d.prices||[];d.reps=d.reps||[];d.co=d.co||{};d.waste=d.waste||[];d.quotes=d.quotes||[];d.counts=d.counts||[];d.seq.q=d.seq.q||0;d.co.maxd=d.co.maxd||0;d.co.apc=d.co.apc||'';d.co.pre=d.co.pre||'';d.v=7;return d}
 function blank(){return{products:[],customers:[],suppliers:[],sales:[],purchases:[],payments:[],seq:{sale:0,pur:0,id:0,ret:0},co:{},expenses:[],returns:[],closings:[],audit:[],prices:[],reps:[],v:3}}
 function load(){try{var d=JSON.parse(localStorage.getItem(KEY));if(d&&d.products)return migrate(d)}catch(e){}return blank()}
@@ -111,15 +111,19 @@ var IC={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"
 function ic(n){return '<svg class="i" viewBox="0 0 24 24">'+IC[n]+'</svg>'}
 var TABS=[['home','الرئيسية'],['sales','المبيعات'],['products','الأصناف'],['customers','العملاء'],['more','المزيد']];
 function nav(){document.getElementById('nav').innerHTML=TABS.map(function(t){return '<button class="'+(tab==t[0]||(t[0]=='more'&&['purchases','suppliers','payments','reports','settings','more','reorder','returns','expenses','closing','catalog','trace','ctrlreg','prices','audit'].indexOf(tab)>=0)?'on':'')+'" onclick="go(\''+t[0]+'\')">'+ic(t[0])+t[1]+'</button>'}).join('')}
-function go(t){tab=t;q='';render();window.scrollTo(0,0)}
+function go(t){if(t!=tab)hpush({t:t});tab=t;q='';render();window.scrollTo(0,0)}
 function render(){_cfs={};nav();var v={home:home,sales:sales,products:products,customers:customers,more:more,purchases:purchases,suppliers:suppliers,payments:payments,reports:reports,settings:settings,reorder:reorder,returns:returns,expenses:expenses,closing:closing,catalog:catalog,trace:trace,ctrlreg:ctrlreg,prices:prices,audit:audit,waste:waste,quotes:quotes,stocktake:stocktake,po:po}[tab];document.getElementById('app').innerHTML=v()}
 function setq(v){q=v;var pos=document.activeElement&&document.activeElement.selectionStart;render();var e=document.getElementById('q');if(e){e.focus();try{e.setSelectionRange(pos,pos)}catch(x){}}}
 function searchBox(ph){return '<input id="q" class="search" placeholder="'+ph+'" value="'+esc(q)+'" oninput="setq(this.value)">'}
 function match(s){return !q||String(s).toLowerCase().indexOf(q.toLowerCase())>=0}
 
 /* modal */
-function modal(html){close_();var m=document.createElement('div');m.className='modal';m.id='md';m.innerHTML='<div class="mb">'+html+'</div>';m.addEventListener('click',function(e){if(e.target===m)close_()});document.body.appendChild(m)}
-function close_(){var m=document.getElementById('md');if(m)m.remove()}
+function modal(html){close_();if(_pend){clearTimeout(_pend);_pend=0}else if(!_hm){hpush({m:1});_hm=true}var m=document.createElement('div');m.className='modal';m.id='md';m.innerHTML='<div class="mb">'+html+'</div>';m.addEventListener('click',function(e){if(e.target===m)close_()});document.body.appendChild(m)}
+var _hm=false,_pend=0,_skip=false;
+function close_(){var m=document.getElementById('md');if(m)m.remove();if(_hm&&!_pend){_pend=setTimeout(function(){_pend=0;if(!document.getElementById('md')&&_hm){_hm=false;_skip=true;history.back()}},0)}}
+function hpush(st){try{history.pushState(st,'')}catch(e){}}
+window.addEventListener('popstate',function(e){if(_skip){_skip=false;return}var m=document.getElementById('md');if(m){m.remove();_hm=false;return}var b=document.getElementById('apcbox');if(b){b.remove();return}var t=(e.state&&e.state.t)||'home';if(t!=tab){tab=t;q='';render();window.scrollTo(0,0)}});
+try{history.replaceState({t:tab},'')}catch(e){}
 function val(i){return document.getElementById(i).value}
 
 /* HOME */
