@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>طلب من إيكو لتوزيع الأدوية</title>
+<meta name="theme-color" content="#0b5d4b">
+<style>
+:root{--g:#0b5d4b;--g2:#0f7a63;--bg:#eef5f2;--line:#d8e4df;--mut:#5c7a70;--red:#c0392b;--amb:#b8741a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:#12372e;padding-bottom:84px}
+header{background:linear-gradient(135deg,#08463a,#0f7a63);color:#fff;padding:16px 16px 14px}
+header h1{margin:0;font-size:19px}header small{opacity:.85;display:block;margin-top:3px}
+.wrap{padding:12px;max-width:640px;margin:auto}
+.note{background:#fff8e6;border:1px solid #f0d99a;border-radius:12px;padding:10px 12px;font-size:13.5px;color:#6b4e0c;margin-bottom:10px}
+input,textarea,select{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:inherit}
+textarea{min-height:64px}
+.card{background:#fff;border-radius:16px;padding:12px;margin:10px 0;box-shadow:0 2px 10px rgba(11,93,75,.08)}
+.item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.item .l{flex:1;min-width:0}.item b{display:block}.item small{color:var(--mut)}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;margin-inline-start:6px}
+.t2{background:#dff3ea;color:#0b5d4b}.t1{background:#fdf0d5;color:var(--amb)}.t0{background:#fbe0dc;color:var(--red)}
+.q{display:flex;align-items:center;gap:6px}
+.q button{width:34px;height:34px;border-radius:10px;border:1px solid var(--g);background:#fff;color:var(--g);font-size:20px;line-height:1}
+.q input{width:54px;text-align:center;padding:7px 4px}
+.btn{background:var(--g);color:#fff;border:0;border-radius:14px;padding:13px 16px;font:inherit;font-weight:700;width:100%}
+.btn:disabled{opacity:.5}
+.bar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:10px 12px;display:flex;gap:10px;align-items:center;z-index:5}
+.bar .tot{flex:1;font-weight:700}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.mb{background:#fff;border-radius:20px 20px 0 0;width:100%;max-width:640px;max-height:92vh;overflow:auto;padding:16px}
+label{display:block;margin:10px 0 4px;color:var(--mut);font-size:14px}
+.empty{text-align:center;color:var(--mut);padding:24px 8px}
+.toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#12372e;color:#fff;padding:11px 16px;border-radius:12px;z-index:50;max-width:92vw;display:none}
+</style></head><body>
+<header><h1 id="hn">إيكو لتوزيع الأدوية</h1><small id="hs">اطلب من قائمة الأصناف المتاحة</small></header>
+<div class="wrap"><div id="app"></div></div>
+<div class="bar" id="bar" style="display:none"><div class="tot" id="tot"></div><button class="btn" style="width:auto" onclick="openOrder()">مراجعة الطلب</button></div>
+<div class="toast" id="toast"></div>
+<script>
+'use strict';
+var D=null,cart={},q='';
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function fm(v){return (Math.round(v*100)/100).toLocaleString('en-US')}
+function norm(t){return String(t||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')}
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){t.style.display='none'},3500)}
+function b64u(bytes){var s='';for(var i=0;i<bytes.length;i++)s+=String.fromCharCode(bytes[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function unb64u(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';var s=atob(t),a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a}
+function decode(h){var m=/d=([zp])([A-Za-z0-9_-]+)/.exec(h);if(!m)return Promise.reject();var bytes=unb64u(m[2]);if(m[1]=='p')return Promise.resolve(JSON.parse(new TextDecoder().decode(bytes)));
+ var ds=new DecompressionStream('deflate-raw'),w=ds.writable.getWriter();w.write(bytes);w.close();return new Response(ds.readable).arrayBuffer().then(function(b){return JSON.parse(new TextDecoder().decode(b))})}
+function state(it){return it[5]==2?'<span class="tag t2">متوفر</span>':it[5]==1?'<span class="tag t1">كمية محدودة</span>':'<span class="tag t0">نفد</span>'}
+function list(){var s=norm(q);return D.items.filter(function(it){return !s||norm(it[1]+' '+(it[2]||'')).indexOf(s)>=0})}
+function render(){var l=list();var h='<div class="note">الأسعار والتوفر حسب تاريخ '+esc(D.t.slice(0,10))+'. الطلب هنا طلب شراء، والشركة بتأكد التوفر والسعر النهائي معاك قبل التسليم.</div>'+(D.c?'<div class="note" style="background:#e9f6f1;border-color:#bfe3d6;color:#0b5d4b">أسعار مخصصة لـ '+esc(D.c)+'</div>':'')+'<input id="sq" placeholder="ابحث عن صنف" value="'+esc(q)+'" oninput="q=this.value;renderList()"><div class="card" id="lst"></div>';document.getElementById('app').innerHTML=h;renderList();bar()}
+function renderList(){var l=list();document.getElementById('lst').innerHTML=l.length?l.map(function(it){var id=it[0],c=cart[id]||0;return '<div class="item"><div class="l"><b>'+esc(it[1])+state(it)+'</b><small>'+(it[2]?esc(it[2])+' · ':'')+esc(it[3])+' · '+fm(it[4])+'</small></div>'+(it[5]==0?'':'<div class="q"><button onclick="chg('+id+',-1)">−</button><input type="number" inputmode="numeric" min="0" value="'+c+'" onchange="setq('+id+',this.value)"><button onclick="chg('+id+',1)">+</button></div>')+'</div>'}).join(''):'<div class="empty">لا توجد أصناف مطابقة</div>'}
+function setq(id,v){v=Math.max(0,Math.floor(+v||0));if(v)cart[id]=v;else delete cart[id];save();renderList();bar()}
+function chg(id,d){setq(id,(cart[id]||0)+d)}
+function find(id){for(var i=0;i<D.items.length;i++)if(D.items[i][0]==id)return D.items[i]}
+function total(){var t=0,n=0;for(var k in cart){var it=find(k);if(it){t+=it[4]*cart[k];n++}}return[t,n]}
+function bar(){var r=total();var b=document.getElementById('bar');b.style.display=r[1]?'flex':'none';document.getElementById('tot').textContent=r[1]+' أصناف · الإجمالي التقريبي '+fm(r[0])}
+function save(){try{localStorage.setItem('eco_shop_cart',JSON.stringify({k:D.t,c:cart}))}catch(e){}}
+function loadCart(){try{var o=JSON.parse(localStorage.getItem('eco_shop_cart'));if(o&&o.k==D.t)cart=o.c||{}}catch(e){}}
+function cust(){try{return JSON.parse(localStorage.getItem('eco_shop_cust'))||{}}catch(e){return{}}}
+function openOrder(){var r=total(),c=cust();var m=document.createElement('div');m.className='modal';m.id='md';
+ m.innerHTML='<div class="mb"><h2 style="margin:0 0 6px">مراجعة الطلب</h2>'+Object.keys(cart).map(function(k){var it=find(k);return it?'<div class="item"><div class="l"><b>'+esc(it[1])+'</b><small>'+cart[k]+' × '+fm(it[4])+'</small></div><b>'+fm(cart[k]*it[4])+'</b></div>':''}).join('')+'<div style="margin:10px 0;font-weight:700">الإجمالي التقريبي: '+fm(r[0])+'</div><label>اسم الصيدلية / المخزن *</label><input id="cn" value="'+esc(c.n||D.c||'')+'"><label>رقم الهاتف *</label><input id="cp" inputmode="tel" value="'+esc(c.p||'')+'"><label>العنوان</label><input id="ca" value="'+esc(c.a||'')+'"><label>ملاحظات</label><textarea id="nt"></textarea><div style="display:flex;gap:10px;margin-top:14px"><button class="btn" onclick="send()">إرسال الطلب بواتساب</button><button class="btn" style="background:#fff;color:var(--g);border:1px solid var(--g);width:auto" onclick="document.getElementById(\'md\').remove()">رجوع</button></div></div>';
+ document.body.appendChild(m);m.addEventListener('click',function(e){if(e.target===m)m.remove()})}
+function v(i){return document.getElementById(i).value.trim()}
+function send(){var n=v('cn'),p=v('cp');if(!n||!p){toast('اكتب اسم الصيدلية ورقم الهاتف');return}
+ try{localStorage.setItem('eco_shop_cust',JSON.stringify({n:n,p:p,a:v('ca')}))}catch(e){}
+ var items=[],lines=[],t=0,i=0;for(var k in cart){var it=find(k);if(!it)continue;items.push([it[0],cart[k]]);t+=it[4]*cart[k];lines.push((++i)+'. '+it[1]+' × '+cart[k]+' ('+fm(it[4])+')')}
+ var code={v:1,t:new Date().toISOString(),cu:{n:n,p:p,a:v('ca'),nt:v('nt')},it:items,lv:D.lv||'r'};
+ var cb=b64u(new TextEncoder().encode(JSON.stringify(code)));
+ var msg='طلب جديد من متجر إيكو\nالاسم: '+n+'\nالهاتف: '+p+(v('ca')?'\nالعنوان: '+v('ca'):'')+'\n---\n'+lines.join('\n')+'\nالإجمالي التقريبي: '+fm(t)+' (حسب الأسعار المعروضة، وتؤكدها الشركة)'+(v('nt')?'\nملاحظات: '+v('nt'):'')+'\nرمز الطلب: ECO1.'+cb;
+ window.open('https://wa.me/'+D.wa+'?text='+encodeURIComponent(msg),'_blank');
+ cart={};save();document.getElementById('md').remove();render();toast('تم تجهيز الطلب في واتساب. اضغط إرسال هناك.')}
+(function(){
+ decode(location.hash).then(function(d){if(!d||!d.items||!d.wa)throw 0;D=d;document.getElementById('hn').textContent=d.co||'إيكو لتوزيع الأدوية';loadCart();render()}).catch(function(){document.getElementById('app').innerHTML='<div class="card empty">الرابط غير صالح أو ناقص. اطلب من الشركة رابط الأصناف المحدث.</div>'})
+})();
+</script></body></html>
