@@ -65,6 +65,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:6px 4px;b
 .sec{display:flex;justify-content:space-between;align-items:center}
 @media print{body *{visibility:hidden}.mb,.mb *{visibility:visible}.mb{position:absolute;inset:0;max-height:none;overflow:visible}.noprint{display:none!important}}
 .report-detail:not([open])>.report-detail-body{display:none}
+#moveSave:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
 </style>
 </head>
 <body>
@@ -85,7 +86,7 @@ function apcGate(msg,cb){if(!db.co.apc)return confirm(msg+'\n\nتكمل؟');if(w
 var KEY='eco_db_v1';
 var CO={name:'إيكو لتوزيع الأدوية',person:'ياسر مبروك شكاك',phone:'0124004029'};
 var db=load();
-var APP_V='5.60';var PH='<div class="thumb ph"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#9bb5ab" stroke-width="1.6" stroke-linecap="round"><g transform="rotate(-45 12 12)"><rect x="2.5" y="8" width="19" height="8" rx="4"/><path d="M12 8v8"/></g></svg></div>';
+var APP_V='5.61';var PH='<div class="thumb ph"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#9bb5ab" stroke-width="1.6" stroke-linecap="round"><g transform="rotate(-45 12 12)"><rect x="2.5" y="8" width="19" height="8" rx="4"/><path d="M12 8v8"/></g></svg></div>';
 function migrate(d){d.expenses=d.expenses||[];d.returns=d.returns||[];d.closings=d.closings||[];d.seq=d.seq||{sale:0,pur:0,id:0};d.seq.ret=d.seq.ret||0;d.audit=d.audit||[];d.prices=d.prices||[];d.reps=d.reps||[];d.co=d.co||{};d.waste=d.waste||[];d.quotes=d.quotes||[];d.counts=d.counts||[];d.seq.q=d.seq.q||0;d.co.maxd=d.co.maxd||0;d.co.apc=d.co.apc||'';d.co.pre=d.co.pre||'';d.orders=d.orders||[];d.tenders=d.tenders||[];d.vans=d.vans||[];d.whs=d.whs||['المخزن الرئيسي'];d.transfers=d.transfers||[];d.v=Math.max(13,Number(d.v)||0);return d}
 function blank(){return{products:[],customers:[],suppliers:[],sales:[],purchases:[],payments:[],seq:{sale:0,pur:0,id:0,ret:0},co:{},expenses:[],returns:[],closings:[],audit:[],prices:[],reps:[],orders:[],waste:[],quotes:[],counts:[],tenders:[],vans:[],whs:['المخزن الرئيسي'],transfers:[],v:13}}
 function load(){try{var d=JSON.parse(localStorage.getItem(KEY));if(d&&d.products)return migrate(d)}catch(e){}return blank()}
@@ -794,11 +795,15 @@ function whs(){var list=db.whs||[WH()];
  '<small style="color:var(--mut)">التحويل بينقل الكمية بين المخازن بنفس رقم الدفعة والصلاحية، والإجمالي ما بيتغيرش.</small>'}
 function newMove(){var list=db.whs||[WH()];if(list.length<2){alert('ضيف مخزن تاني من الإعدادات الأول');return}
  function opts(sel){return list.map(function(w){return '<option '+(w==sel?'selected':'')+'>'+esc(w)+'</option>'}).join('')}
- modal('<h2>تحويل بين المخازن</h2><label>من</label><select id="mf" onchange="moveAvailable()">'+opts(list[0])+'</select><label>إلى</label><select id="mt">'+opts(list[1])+'</select><label>الصنف</label><select id="mp" onchange="moveAvailable()"><option value="">اختر الصنف</option>'+db.products.map(function(p){return '<option value="'+p.id+'">'+esc(p.name)+'</option>'}).join('')+'</select><p id="moveAvail" aria-live="polite" style="color:var(--mut);margin:8px 0"></p><label for="mq">الكمية</label><input id="mq" type="text" inputmode="numeric" aria-describedby="moveAvail"><label>ملاحظة</label><input id="mn"><div class="row" style="margin-top:12px"><button id="moveSave" class="btn" onclick="saveMove()">تحويل</button><button class="btn o" onclick="close_()">إلغاء</button></div>');moveAvailable()}
-function moveAvailable(){var p=by(db.products,val('mp')),qty=p?availAt(p,val('mf')):0;
- var msg=p?'المتاح للتحويل من هذا المخزن: '+fm(qty)+(p.unit?' '+p.unit:''):'اختر الصنف لعرض الكمية المتاحة للتحويل';
- document.getElementById('moveAvail').textContent=msg;document.getElementById('moveSave').disabled=!p||qty<=0;}
-function saveMove(){var f=val('mf'),t=val('mt'),p=by(db.products,val('mp')),q=n(val('mq'));if(f==t){alert('اختار مخزنين مختلفين');return}if(!p||q<=0){alert('اختار الصنف والكمية');return}var av=availAt(p,f);if(q>av){alert('المتاح في '+f+': '+av+' فقط');return}
+ modal('<h2>تحويل بين المخازن</h2><label for="mf">من</label><select id="mf" onchange="moveAvailable()">'+opts(list[0])+'</select><label for="mt">إلى</label><select id="mt" onchange="moveAvailable()" aria-describedby="move-error">'+opts(list[1])+'</select><label for="mp">الصنف</label><select id="mp" onchange="moveAvailable()"><option value="">اختر الصنف</option>'+db.products.map(function(p){return '<option value="'+p.id+'">'+esc(p.name)+'</option>'}).join('')+'</select><p id="moveAvail" aria-live="polite" style="color:var(--mut);margin:8px 0"></p><label for="mq">الكمية</label><input id="mq" type="text" inputmode="decimal" aria-describedby="moveAvail move-error" oninput="moveAvailable()"><small id="move-error" role="status" style="color:var(--red);display:block"></small><label>ملاحظة</label><input id="mn"><div class="row" style="margin-top:12px"><button id="moveSave" class="btn" onclick="saveMove()">تحويل</button><button class="btn o" onclick="close_()">إلغاء</button></div>');moveAvailable()}
+function moveAvailable(){var f=val('mf'),t=val('mt'),p=by(db.products,val('mp')),raw=val('mq'),qty=pnum(raw),avail=p?availAt(p,f):0,err='',field='';
+ document.getElementById('moveAvail').textContent=p?'المتاح للتحويل من هذا المخزن: '+fm(avail)+(p.unit?' '+p.unit:''):'اختر الصنف لعرض الكمية المتاحة للتحويل';
+ if(f===t){err='اختر مخزن استلام مختلفاً عن المخزن المرسل.';field='mt'}
+ else if(raw.trim()&&(qty===null||qty<=0)){err='اكتب كمية صحيحة أكبر من صفر.';field='mq'}
+ else if(p&&qty>avail){err='الكمية تتجاوز المتاح في المخزن المرسل.';field='mq'}
+ document.getElementById('move-error').textContent=err;['mt','mq'].forEach(function(k){document.getElementById(k).setAttribute('aria-invalid',field===k?'true':'false')});
+ var ok=!!(p&&qty>0&&!err);document.getElementById('moveSave').disabled=!ok;return ok?{from:f,to:t,p:p,qty:qty}:null;}
+function saveMove(){var m=moveAvailable();if(!m)return;var f=m.from,t=m.to,p=m.p,q=m.qty;
  var used=takeStock(p,q,f),moved=used.reduce(function(a,u){return a+n(u.qty)},0);used.forEach(function(u){p.batches.push({no:u.no,exp:u.exp||'',qty:u.qty,wh:t})});
  db.transfers.push({id:id(),date:today(),from:f,to:t,pid:p.id,nm:p.name,qty:moved,note:val('mn')});save();log('تحويل '+moved+' '+p.name+' من '+f+' إلى '+t);close_();render();toast('تم تحويل '+moved+' '+p.name+' إلى '+t)}
 
